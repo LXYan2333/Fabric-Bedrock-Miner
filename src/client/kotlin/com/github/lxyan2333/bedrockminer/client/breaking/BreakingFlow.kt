@@ -9,6 +9,8 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import com.github.lxyan2333.bedrockminer.client.config.Configs
 import com.github.lxyan2333.bedrockminer.client.message.Messager
+//? if >=26.1
+import com.github.lxyan2333.bedrockminer.client.render.GhostBlockFixer
 import net.minecraft.world.level.block.piston.PistonBaseBlock
 import net.minecraft.world.level.block.state.BlockState
 import fi.dy.masa.malilib.util.StringUtils
@@ -97,6 +99,8 @@ class BreakingFlow(val targetPos: BlockPos, val targetBlockState: BlockState) {
                 currentApproach = null
                 if (doCleanUp) {
                     cleanup(level, approach)
+                    //? if >=26.1
+                    GhostBlockFixer.schedule(level, approach)
                 }
             }
         }

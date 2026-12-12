@@ -98,6 +98,8 @@ object AreaRenderer : IRenderer {
     *///?}
 
     private fun renderAreas() {
+        //? if >=26.1
+        GhostBlockFixer.onWorldFrame()
         if (!Configs.Area.AREA_RESTRICTION_ENABLED.booleanValue) return
 
         val player = Minecraft.getInstance().player ?: return

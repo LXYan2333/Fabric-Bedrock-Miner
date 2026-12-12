@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import com.github.lxyan2333.bedrockminer.client.message.Messager
+//? if >=26.1
+import com.github.lxyan2333.bedrockminer.client.render.GhostBlockFixer
 import com.github.lxyan2333.bedrockminer.compat.IdentifierCompat
 import com.github.lxyan2333.bedrockminer.config.ServerConfigData
 import net.minecraft.world.level.block.state.BlockState
@@ -53,6 +55,8 @@ object BreakingFlowController {
         scope?.cancel()
         scope = null
         activeFlows.clear()
+        //? if >=26.1
+        GhostBlockFixer.clear()
     }
 
     private fun listContains(list: List<String>, blockState: BlockState): Boolean {
@@ -157,6 +161,8 @@ object BreakingFlowController {
         scope?.cancel()
         scope = null
         activeFlows.clear()
+        //? if >=26.1
+        GhostBlockFixer.clear()
         if (enabled) startConsumer()
     }
 

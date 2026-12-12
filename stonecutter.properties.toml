@@ -1,7 +1,7 @@
 mod.id = "bedrock-miner"
 mod.name = "Bedrock-Miner"
 mod.group = "com.github.lxyan2333.bedrockminer"
-mod.version = "2.0.11"
+mod.version = "2.0.12"
 
 deps.fabric_loader = "0.19.3"
 deps.fabric_kotlin = "1.13.12+kotlin.2.4.0"
@@ -113,3 +113,13 @@ deps.fabric_api = "0.161.0+26.3"
 deps.malilib_mc = "26.3"
 deps.malilib = "0.30.1"
 deps.mod_menu = "21.0.0-beta.1"
+
+["26.4"]
+mod.mc_compat = "26.4"
+mod.mc_releases = ["26.4"]
+
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.169.3+26.4"
+deps.malilib_mc = "26.4"
+deps.malilib = "0.31.0"
+deps.mod_menu = "22.0.0-rc.1"

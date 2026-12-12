@@ -44,7 +44,7 @@
   ],
   "accessWidener": "bedrock-miner.accesswidener",
   "depends": {
-    "fabricloader": ">=0.19.3",
+    "fabricloader": ">=${fabric_loader}",
     "minecraft": "${minecraft}",
     "java": ">=${java}",
     "${fabric_api_mod_id}": "*",

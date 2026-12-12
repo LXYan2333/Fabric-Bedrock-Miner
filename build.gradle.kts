@@ -34,6 +34,7 @@ val processedAccessWidener = sc.process(rootProject.file("src/main/resources/bed
 fun resourceExpansionProps() = mapOf(
 	"version" to project.version,
 	"minecraft" to scProperty("mod.mc_compat"),
+	"fabric_loader" to scProperty("deps.fabric_loader"),
 	"java" to requiredJava.majorVersion,
 	"mixin_java" to "JAVA_${requiredJava.majorVersion}",
 	"fabric_api_mod_id" to if (sc.current.parsed >= "1.18") "fabric-api" else "fabric",
@@ -123,7 +124,7 @@ dependencies {
 	minecraft("com.mojang:minecraft:${sc.current.version}")
 	loomx.applyMojangMappings()
 
-	modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
+	modImplementation("net.fabricmc:fabric-loader:${scProperty("deps.fabric_loader")}")
 
 	fapi(
 		if (sc.current.parsed >= "1.19") "fabric-command-api-v2" else "fabric-command-api-v1",

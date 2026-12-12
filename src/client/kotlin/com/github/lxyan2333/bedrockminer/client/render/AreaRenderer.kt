@@ -126,9 +126,15 @@ object AreaRenderer : IRenderer {
         val maxZ = (maxOf(pos1.z, pos2.z) + 1 - cameraPos.z).toFloat()
         val color = Configs.Area.AREA_BOX_COLOR.color
         val pipeline = if (Configs.Area.HIDE_AREA_BOX_BEHIND_BLOCKS.booleanValue) {
-            MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH
+            //? if >=26.4 {
+            MaLiLibPipelines.DEBUG_LINES_TRANSLUCENT_LEQUAL_DEPTH
+            //?} else
+            //MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH
         } else {
-            MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_CULL
+            //? if >=26.4 {
+            MaLiLibPipelines.DEBUG_LINES_TRANSLUCENT_NO_DEPTH
+            //?} else
+            //MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_CULL
         }
 
         //? if >=26.2 {

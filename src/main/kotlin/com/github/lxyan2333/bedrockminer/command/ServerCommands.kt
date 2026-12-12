@@ -6,7 +6,10 @@ import com.github.lxyan2333.bedrockminer.compat.CommandCompat
 import com.github.lxyan2333.bedrockminer.compat.IdentifierCompat
 import com.mojang.brigadier.arguments.StringArgumentType
 import net.minecraft.commands.Commands
-import net.minecraft.commands.SharedSuggestionProvider
+//? if >=26.4 {
+import net.minecraft.commands.suggestions.SuggestionContext as SharedSuggestionProvider
+//?} else
+//import net.minecraft.commands.SharedSuggestionProvider
 
 object ServerCommands {
     fun register() {

@@ -2,6 +2,7 @@ package com.github.lxyan2333.bedrockminer.client.breaking
 
 import com.github.lxyan2333.bedrockminer.client.compat.MinecraftClientCompat
 import net.minecraft.client.Minecraft
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.InteractionHand
@@ -93,8 +94,24 @@ object BlockPlacer {
     }
 
     suspend fun vanillaPistonPlacement(pos: BlockPos, direction: Direction) {
+        val player = Minecraft.getInstance().player ?: return
         vanillaPistonPlacement1(direction)
-        vanillaPistonPlacement2(pos, direction)
+        try {
+            vanillaPistonPlacement2(pos, direction)
+        } finally {
+            restorePlayerRotation(player)
+        }
+    }
+
+    fun restorePlayerRotation(player: LocalPlayer) {
+        val client = Minecraft.getInstance()
+        val connection = player.connection
+        if (client.player !== player || client.connection !== connection || !connection.connection.isConnected) return
+
+        // Vanilla tracks local look changes, not the angles our outgoing packets actually sent.
+        connection.send(
+            MinecraftClientCompat.rotationPacket(player.yRot, player.xRot, MinecraftClientCompat.isOnGround(player))
+        )
     }
 
     /**

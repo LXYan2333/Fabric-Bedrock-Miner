@@ -61,21 +61,22 @@ object ClientEventHandlers {
             return@register BreakingFlowController.tryEnqueueBlock(pos)
         }
 
-        //? if >= 26.2 {
+        //? if >= 26.2
         ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register { _, _ -> BreakingFlowController.cancelAllFlows() }
-        ClientTickEvents.END_LEVEL_TICK.register {
-            ClientTickScheduler.onTick()
-        }
-        //? } else {
-        /*ClientTickEvents.START_CLIENT_TICK.register { client ->
-            val currentLevel = client.level ?: return@register
+
+        // Run before attack input so a new rotation wait cannot count the tick that started it.
+        ClientTickEvents.START_CLIENT_TICK.register { client ->
+            //? if >= 26.2 {
+            if (client.level == null || client.isPaused) return@register
+            //? } else {
+            /*val currentLevel = client.level ?: return@register
             if (currentLevel != lastLevel) {
                 lastLevel = currentLevel
                 BreakingFlowController.cancelAllFlows()
             }
+            *///?}
             ClientTickScheduler.onTick()
         }
-        *///?}
 
         ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
             if (Configs.Generic.BEDROCK_MINER_ENABLED.booleanValue) {

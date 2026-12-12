@@ -5,7 +5,7 @@
 `net.minecraft.core.Direction#orderedByNearest` uses `entity.getViewXRot()` and `entity.getViewYRot()` to determine the nearest facing direction.
 
 - `getViewXRot()` reads `xRot` from the player entity directly — updated immediately when `ServerboundMovePlayerPacket.Rot` is received.
-- `getViewYRot()` reads `yHeadRot`, which is updated in `LivingEntity#aiStep` → `LivingEntity#tick`. This means `yHeadRot` is NOT updated immediately when the server receives a look packet — it lags by one tick.
+- `getViewYRot()` reads `yHeadRot`. On the server, `Player#aiStep` copies the player's yaw into `yHeadRot` when the player ticks, not when the look packet arrives.
 
 ### Impact on piston placement
 
@@ -16,9 +16,15 @@ When we send `ServerboundMovePlayerPacket.Rot(yaw, pitch, ...)` to trick the ser
 3. `PistonBaseBlock.getStateForPlacement` calls `context.getNearestLookingDirection()` which uses `getViewYRot()` → reads the old `yHeadRot`.
 4. Result: the piston is placed with the wrong facing on the server.
 
+On Minecraft 1.19+, the client can receive the correct facing but defer applying it until the server acknowledges the placement. If the extension event arrives first, the client extends the piston in the predicted direction. Correcting the base can then leave a ghost piston head at a position where the server has air. This is a client block state mismatch, so refreshing the render section alone cannot fix it.
+
 ### Workaround
 
-`VanillaAllDirectionApproach` sends the look packet and waits for `waitServerTickPlayerEntityTicks` before placing the piston. For local placement prediction, `BlockPlacer` temporarily sets the player's pitch, yaw and head yaw, then restores them.
+`VanillaAllDirectionApproach` sends the look packet and waits for `waitServerTickPlayerEntityTicks` (default: 2 client ticks) before placing the piston. The scheduler runs at `START_CLIENT_TICK`, before attack input. Counting at the end of the level tick would count the click's own tick as the first wait.
+
+For local placement prediction, `BlockPlacer` temporarily sets the player's pitch, yaw and head yaw, then restores them.
+
+Two client ticks do not guarantee that the server has ticked the player. If placement often fails or leaves ghost piston heads, try increasing the wait. This slows down mining.
 
 ## Efficiency takes a tick to apply after switching pickaxes
 

@@ -1,0 +1,60 @@
+name: Build mod
+description: Build the Stonecutter target selected by CI_VERSION.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        java-version: '26'
+        distribution: 'oracle'
+
+    - uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-provider: external
+
+    # Stonecutter resolves a different set of dependencies for each matrix job.
+    - name: Restore Gradle dependencies
+      id: gradle-cache
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          ~/.gradle/wrapper/dists
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/fabric-loom
+          !~/.gradle/caches/**/*.lock
+          !~/.gradle/caches/**/gc.properties
+        key: gradle-v1-${{ runner.os }}-${{ runner.arch }}-mc-${{ env.CI_VERSION }}-${{ hashFiles('*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', 'stonecutter.properties.toml', 'versions.json') }}
+        restore-keys: |
+          gradle-v1-${{ runner.os }}-${{ runner.arch }}-mc-${{ env.CI_VERSION }}-
+
+    - name: Download dependencies (with retry)
+      if: steps.gradle-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        for i in {1..15}; do
+          echo "Attempt $i to download dependencies..."
+          ./gradlew dependencies --no-daemon && break
+          if (( i == 15 )); then exit 1; fi
+          sleep 15
+        done
+
+    - name: Build
+      shell: bash
+      run: ./gradlew ":${CI_VERSION}:build" --no-daemon
+
+    # PRs, tags and manual releases only read the default branch's caches.
+    - name: Save Gradle dependencies
+      if: >-
+        github.event_name == 'push' &&
+        github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+        steps.gradle-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+        path: |
+          ~/.gradle/wrapper/dists
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/fabric-loom
+          !~/.gradle/caches/**/*.lock
+          !~/.gradle/caches/**/gc.properties

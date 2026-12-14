@@ -34,25 +34,8 @@ jobs:
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
-      - name: setup jdk
-        uses: actions/setup-java@v5
-        with:
-          java-version: '26'
-          distribution: 'oracle'
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
-      - name: make gradle wrapper executable
-        run: chmod +x ./gradlew
-      - name: Download dependencies (with retry)
-        run: |
-          for i in {1..15}; do
-            echo "Attempt $i to download dependencies..."
-            ./gradlew dependencies --no-daemon && break || sleep 15
-          done
-      - name: build
-        run: ./gradlew :${{ matrix.version }}:build
+      - name: Build mod
+        uses: ./.github/actions/build-mod
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:

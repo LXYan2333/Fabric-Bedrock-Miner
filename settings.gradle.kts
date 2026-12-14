@@ -30,7 +30,6 @@ plugins {
     id("net.fabricmc.fabric-loom") version providers.gradleProperty("loom_version") apply false
     id("net.fabricmc.fabric-loom-remap") version providers.gradleProperty("loom_version") apply false
     id("dev.kikugie.loom-back-compat") version "0.3"
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
 extra["loomx.loom_version"] = providers.gradleProperty("loom_version").get()
